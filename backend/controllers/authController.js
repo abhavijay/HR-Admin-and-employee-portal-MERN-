@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { DEMO_MODE } = require('../config/db');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -13,6 +14,23 @@ const generateToken = (id) => {
 // @access  Public
 const loginUser = async (req, res) => {
   const { email, password } = req.body;
+
+  // DEMO mode: no database needed. Any valid email works with a 6+ char password.
+  // Emails containing "admin" or "hr" get the HR/Admin dashboard, others get Employee.
+  if (DEMO_MODE) {
+    const normalized = String(email || '').toLowerCase();
+    const isHR = normalized.includes('admin') || normalized.includes('hr');
+    const demoUser = {
+      _id: isHR ? 'demo_hr_admin' : 'demo_employee',
+      name: isHR ? 'Pooja Sharma (HR Lead)' : normalized.split('@')[0] || 'Demo Employee',
+      email: normalized,
+      role: isHR ? 'hr' : 'employee',
+      department: isHR ? 'Human Resources' : 'Engineering',
+      designation: isHR ? 'Head of People & Culture' : 'Senior React Developer',
+      token: generateToken(isHR ? 'demo_hr_admin' : 'demo_employee'),
+    };
+    return res.json(demoUser);
+  }
 
   try {
     const user = await User.findOne({ email: email.toLowerCase() });

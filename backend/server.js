@@ -23,6 +23,10 @@ app.use('/api/notices', require('./routes/noticeRoutes'));
 app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 // Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ service: 'HR Portal API', status: 'ok', mode: connectDB.DEMO_MODE ? 'demo' : 'mongo' });
+});
+
 app.get('/', (req, res) => {
   res.json({ message: 'Employee & HR Management Portal API is running...' });
 });
