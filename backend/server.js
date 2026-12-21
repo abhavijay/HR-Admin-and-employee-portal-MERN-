@@ -5,13 +5,25 @@ const connectDB = require('./config/db');
 
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+  console.error('❌ JWT_SECRET is not set.');
+  process.exit(1);
+}
+
 const app = express();
 
 // Connect to Database
 connectDB();
 
 // Middlewares
-app.use(cors());
+const allowedOrigins = [
+  'https://hr-admin-and-employee-portal-mern.vercel.app',
+  'http://localhost:5173',
+];
+if (process.env.CLIENT_ORIGIN && !allowedOrigins.includes(process.env.CLIENT_ORIGIN)) {
+  allowedOrigins.push(process.env.CLIENT_ORIGIN);
+}
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 // Routes
@@ -24,7 +36,7 @@ app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ service: 'HR Portal API', status: 'ok', mode: connectDB.DEMO_MODE ? 'demo' : 'mongo' });
+  res.json({ service: 'HR Portal API', status: 'ok', mode: 'mongo' });
 });
 
 app.get('/', (req, res) => {

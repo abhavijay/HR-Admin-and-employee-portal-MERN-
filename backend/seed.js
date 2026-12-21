@@ -17,7 +17,10 @@ const getTodayString = () => {
 
 const seedData = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/employee_portal_db');
+    if (!process.env.MONGO_URI) {
+      throw new Error('MONGO_URI is not set. Add the MongoDB Atlas connection string to backend/.env');
+    }
+    await mongoose.connect(process.env.MONGO_URI);
     console.log('✅ Connected to MongoDB for seeding...');
 
     // Clear existing data
@@ -114,7 +117,7 @@ const seedData = async () => {
           completedModules: 9,
         },
         {
-          title: 'Clean Architecture & TypeScript Mastery',
+          title: 'Clean Architecture & Advanced JavaScript',
           platform: 'Udemy for Business',
           progress: 40,
           totalModules: 10,

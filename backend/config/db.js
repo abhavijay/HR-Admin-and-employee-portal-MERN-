@@ -1,13 +1,11 @@
 const mongoose = require('mongoose');
 
-// When no MongoDB URI is configured, the API runs in DEMO mode:
-// login works with built-in demo users and no database is required.
-const DEMO_MODE = !process.env.MONGO_URI;
-
+// Real deployment only: a MongoDB Atlas URI is required.
+// No in-memory / demo fallback is used.
 const connectDB = async () => {
-  if (DEMO_MODE) {
-    console.log('[HR Portal] MONGO_URI not set -> DEMO mode (in-memory users, no database)');
-    return null;
+  if (!process.env.MONGO_URI) {
+    console.error('❌ MONGO_URI is not set. Set it to a MongoDB Atlas connection string.');
+    process.exit(1);
   }
 
   try {
@@ -21,4 +19,3 @@ const connectDB = async () => {
 };
 
 module.exports = connectDB;
-module.exports.DEMO_MODE = DEMO_MODE;

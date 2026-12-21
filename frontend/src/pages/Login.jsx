@@ -57,33 +57,7 @@ const Login = ({ onLoginSuccess }) => {
       const errData = await response.json().catch(() => ({}));
       throw new Error(errData.message || 'Invalid email or password');
     } catch (err) {
-      // Smart Fallback for local demo preview
-      const cleanEmail = email.trim().toLowerCase();
-      if (cleanEmail === 'admin@company.com' || cleanEmail.includes('admin') || cleanEmail.includes('hr')) {
-        const mockAdmin = {
-          _id: 'admin_1',
-          name: 'Pooja Sharma (HR Lead)',
-          email: cleanEmail,
-          role: 'hr',
-          department: 'Human Resources',
-          designation: 'Head of People & Culture',
-        };
-        localStorage.setItem('user', JSON.stringify(mockAdmin));
-        if (onLoginSuccess) onLoginSuccess(mockAdmin);
-      } else if (cleanEmail === 'rahul@company.com' || cleanEmail.includes('emp') || password.length >= 6) {
-        const mockEmp = {
-          _id: 'emp_1',
-          name: cleanEmail === 'rahul@company.com' ? 'Rahul Verma' : cleanEmail.split('@')[0],
-          email: cleanEmail,
-          role: 'employee',
-          department: 'Engineering',
-          designation: 'Senior React Developer',
-        };
-        localStorage.setItem('user', JSON.stringify(mockEmp));
-        if (onLoginSuccess) onLoginSuccess(mockEmp);
-      } else {
-        setError(err.message || 'Invalid email or password. Use demo buttons below.');
-      }
+      setError(err.message || 'Unable to reach the server. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -232,7 +206,7 @@ const Login = ({ onLoginSuccess }) => {
             {/* Quick Demo Test Section */}
             <div className="mt-7 pt-6 border-t border-slate-100">
               <p className="text-xs font-bold text-slate-500 text-center mb-3">
-                ⚡ Quick 1-Click Demo Credentials:
+                ⚡ Quick sign-in with accounts in the database:
               </p>
               <div className="grid grid-cols-2 gap-2.5">
                 <button
@@ -241,7 +215,7 @@ const Login = ({ onLoginSuccess }) => {
                   className="py-2.5 px-3 bg-[#fdfbf7] hover:bg-blue-50/80 border border-[#e8e2d8] hover:border-blue-400 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                 >
                   <ShieldCheck className="w-4 h-4 text-blue-600" />
-                  <span>HR Admin Demo</span>
+                  <span>HR Admin</span>
                 </button>
 
                 <button
@@ -250,7 +224,7 @@ const Login = ({ onLoginSuccess }) => {
                   className="py-2.5 px-3 bg-[#fdfbf7] hover:bg-indigo-50/80 border border-[#e8e2d8] hover:border-indigo-400 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                 >
                   <UserCheck className="w-4 h-4 text-indigo-600" />
-                  <span>Employee Demo</span>
+                  <span>Employee</span>
                 </button>
               </div>
             </div>
