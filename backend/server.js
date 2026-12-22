@@ -3,6 +3,8 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 
+const seedDefaultsIfEmpty = require('./seedDefaults');
+
 dotenv.config();
 
 if (!process.env.JWT_SECRET) {
@@ -13,7 +15,13 @@ if (!process.env.JWT_SECRET) {
 const app = express();
 
 // Connect to Database
-connectDB();
+connectDB().then(async () => {
+  try {
+    await seedDefaultsIfEmpty();
+  } catch (err) {
+    console.error('[HR Portal] Auto-seed failed:', err.message);
+  }
+});
 
 // Middlewares
 const allowedOrigins = [
