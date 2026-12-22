@@ -6,6 +6,9 @@ const API_BASE = import.meta.env.VITE_API_URL
   || (import.meta.env.PROD ? 'https://hr-portal-api.onrender.com' : 'http://localhost:5000');
 
 const Login = ({ onLoginSuccess }) => {
+  const [isRegister, setIsRegister] = useState(false);
+  const [name, setName] = useState('');
+  const [role, setRole] = useState('employee');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -19,6 +22,10 @@ const Login = ({ onLoginSuccess }) => {
     setError('');
 
     // Strict validation
+    if (isRegister && !name.trim()) {
+      setError('Full name is strictly required.');
+      return;
+    }
     if (!email.trim()) {
       setError('Email address is strictly required.');
       return;
@@ -40,10 +47,14 @@ const Login = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
+      const endpoint = isRegister ? 'register' : 'login';
+      const payload = isRegister
+        ? { name: name.trim(), email: email.trim().toLowerCase(), password, role }
+        : { email: email.trim().toLowerCase(), password };
+      const response = await fetch(`${API_BASE}/api/auth/${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+        body: JSON.stringify(payload),
       });
 
       if (response.ok) {
@@ -98,7 +109,7 @@ const Login = ({ onLoginSuccess }) => {
               HRMS & Employee Portal
             </h1>
             <p className="text-slate-500 text-sm mt-1.5 font-medium">
-              Sign in to manage your workplace & organization
+              {isRegister ? 'Create an account to join your organization' : 'Sign in to manage your workplace & organization'}
             </p>
           </div>
 
@@ -116,9 +127,48 @@ const Login = ({ onLoginSuccess }) => {
               </div>
             )}
 
-            {/* Login Form */}
+            {/* Login / Register Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
-              
+
+              {isRegister && (
+                <>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name"
+                      className="w-full px-4 py-3 bg-slate-50/70 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white focus:border-transparent transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                      Account Type
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {['employee', 'hr'].map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setRole(r)}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                            role === r
+                              ? 'bg-blue-600 text-white border-blue-600'
+                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-blue-400'
+                          }`}
+                        >
+                          {r === 'hr' ? 'HR / Admin' : 'Employee'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Email Address */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
@@ -196,14 +246,24 @@ const Login = ({ onLoginSuccess }) => {
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Sign In to Dashboard</span>
+                    <span>{isRegister ? 'Create Account & Continue' : 'Sign In to Dashboard'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
             </form>
 
-            {/* Quick Demo Test Section */}
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={() => { setIsRegister(!isRegister); setError(''); }}
+                className="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
+              >
+                {isRegister ? 'Already have an account? Sign in' : 'New here? Create your own account'}
+              </button>
+            </div>
+
+            {!isRegister && (
             <div className="mt-7 pt-6 border-t border-slate-100">
               <p className="text-xs font-bold text-slate-500 text-center mb-3">
                 ⚡ Quick sign-in with accounts in the database:
@@ -228,6 +288,7 @@ const Login = ({ onLoginSuccess }) => {
                 </button>
               </div>
             </div>
+            )}
 
           </div>
 
